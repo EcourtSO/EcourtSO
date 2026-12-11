@@ -1,12 +1,10 @@
 #!/bin/bash
+# Credit: System Officer's, District Court, Pune
 if [ "$EUID" -ne 0 ]; then
     echo -e "\e[31mPlease run this script as root (sudo ./script.sh)\e[0m"
     exit 1
 fi
 
-
-
-# === Global Setup ===
 curdt=$(date +%d-%m-%Y)
 bold_red="\e[1m\e[31m"
 bold_green="\e[1m\e[32m"
@@ -23,8 +21,6 @@ log() {
     fi
 }
 
-
-# === Dependency Check ===
 check_dependency() {
     for cmd in "$@"; do
         if ! command -v "$cmd" &> /dev/null; then
@@ -34,7 +30,6 @@ check_dependency() {
     done
 }
 
-# === Confirmation ===
 confirm() {
     read -p "Are you sure you want to proceed? [y/N]: " response
     case "$response" in
@@ -43,7 +38,6 @@ confirm() {
     esac
 }
 
-# === Unzip Support Files ===
 zip_files() {
     if [ -d "./files" ]; then
         echo "Files already extracted. Using existing files."
@@ -57,7 +51,6 @@ zip_files() {
     fi
 }
 
-# === Task Functions ===
 install_naps() {
     echo "Installing NAPS Scanner..."
     if confirm; then
@@ -216,12 +209,9 @@ repair_anydesk() {
     fi
 }
 
-
-
 setup_hotspot() {
     echo "Setting up Wi-Fi Hotspot..."
     HOTSPOT_NAME="Court"
-    HOTSPOT_PASSWORD="12344321"
     WIFI_INTERFACE=$(nmcli device status | grep wifi | awk '{print $1}')
     SERVICE_FILE="/etc/systemd/system/wifi-hotspot.service"
 
@@ -230,10 +220,22 @@ setup_hotspot() {
     nmcli radio wifi on
 
     if ! nmcli connection show Hotspot &> /dev/null; then
+        local hotspot_password
+        if ! IFS= read -r -s -p "Enter Wi-Fi hotspot password (8-63 printable ASCII characters): " hotspot_password; then
+            printf '\n'
+            return 1
+        fi
+        printf '\n'
+        local LC_ALL=C
+        if [[ ! $hotspot_password =~ ^[[:print:]]{8,63}$ ]]; then
+            echo "Invalid hotspot password. Use 8-63 printable ASCII characters."
+            return 1
+        fi
+
         sudo nmcli connection add type wifi ifname "$WIFI_INTERFACE" con-name "Hotspot" autoconnect yes ssid "$HOTSPOT_NAME"
         sudo nmcli connection modify "Hotspot" 802-11-wireless.mode ap ipv4.method shared
         sudo nmcli connection modify "Hotspot" wifi-sec.key-mgmt wpa-psk
-        sudo nmcli connection modify "Hotspot" wifi-sec.psk "$HOTSPOT_PASSWORD"
+        sudo nmcli connection modify "Hotspot" wifi-sec.psk "$hotspot_password"
         CONFIG_FILE=$(find /etc/NetworkManager/system-connections/ -name '*Hotspot*' | head -n1)
         [ -f "$CONFIG_FILE" ] && sudo chmod 600 "$CONFIG_FILE"
     fi
@@ -382,10 +384,7 @@ brightness_control_ddc() {
     done
 }
 
-
-# ----------------------------
 # Install Canon 246 Driver (Offline)
-# ----------------------------
 install_canon_246() {
     echo "Installing Canon 246 Printer Driver (Offline)..."
 
@@ -411,9 +410,7 @@ install_canon_246() {
     fi
 }
 
-# ----------------------------
 # Install Canon 465 Driver (Offline)
-# ----------------------------
 install_canon_465() {
     echo "Installing Canon 465 Printer Driver (Offline)..."
 
@@ -439,9 +436,7 @@ install_canon_465() {
     fi
 }
 
-# ----------------------------
 # Auto-detect Canon Printer via USB and Install Driver
-# ----------------------------
 install_canon_auto() {
     echo "Auto-detecting Canon printer via USB..."
 
@@ -511,7 +506,6 @@ install_canon_auto() {
         echo -e "${bold_green}$MODEL driver installed successfully.${reset}"
     fi
 }
-
 
 reset_cups() {
     sudo cp /usr/share/cups/cupsd.conf.default /etc/cups/cupsd.conf || {
@@ -583,10 +577,7 @@ health_summary() {
     read -p "Press Enter to return to menu..."
 }
 
-
-# ----------------------------
 # Install LibreWriter Roznama Extension (.oxt)
-# ----------------------------
 install_librewriter_roznama_extension() {
     echo "Installing LibreWriter Roznama Extension..."
 
@@ -616,9 +607,7 @@ install_librewriter_roznama_extension() {
         apt install -y libreoffice-writer
     fi
 
-    # ----------------------------
     # Method 1: unopkg (Preferred)
-    # ----------------------------
     if command -v unopkg >/dev/null 2>&1; then
         sudo -u "$REAL_USER" \
             env HOME="$REAL_HOME" \
@@ -630,9 +619,7 @@ install_librewriter_roznama_extension() {
             }
     fi
 
-    # ----------------------------
     # Method 2: LibreOffice CLI (Fallback)
-    # ----------------------------
     sudo -u "$REAL_USER" \
         env HOME="$REAL_HOME" \
         libreoffice \
@@ -652,17 +639,6 @@ install_librewriter_roznama_extension() {
     echo -e "${bold_red}Failed to install LibreWriter Roznama Extension using all methods${reset}"
 }
 
-
-
-
-
-
-
-
-
-
-
-# === Task Menu ===
 tasks=(
     "Install Naps Scanner"
     "Install Only Epson Driver and Epson Scanner"
@@ -679,8 +655,6 @@ tasks=(
     "System Health Summary Report"
     "Install LibreWriter Roznama Extension"
 )
-
-
 
 execute_task() {
     case $1 in
@@ -706,12 +680,12 @@ execute_task() {
     echo
     read -p "Press Enter to return to menu..."
     clear
+    printf '\033[1;30;42m %s \033[0m\n' "System Officer's, District Court, Pune"
 }
 
-
-# === Main ===
 check_dependency "curl" "wget" "unzip" "whiptail"
 echo -e "${bold_red}This script is intended for Ubuntu 22.04 on Dell/HP systems.${reset}"
+printf '\033[1;30;42m %s \033[0m\n' "System Officer's, District Court, Pune"
 PS3="Select an option: "
 
 select option in "${tasks[@]}" "Exit"; do

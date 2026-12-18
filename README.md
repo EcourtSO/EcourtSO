@@ -83,9 +83,9 @@ We value open collaboration, knowledge sharing, and continuous improvement.
 
 ![Top Languages](https://github-readme-stats.shion.dev/api/top-langs/?username=EcourtSO&theme=dark&hide_border=false&include_all_commits=true&count_private=true&layout=compact)
 
-## 🏆 GitHub Trophies
+## 🏆 GitHub Profile Highlights
 
-![GitHub Trophies](https://github-profile-trophy.vercel.app/?username=EcourtSO&theme=radical&no-frame=false&no-bg=true&margin-w=4)
+![GitHub public profile highlights](./assets/github-profile.svg)
 
 ## ✍️ Developer Quote
 
